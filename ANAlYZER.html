@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Analyzer Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- ========================================== -->
+    <!-- CSS STYLES START HERE                      -->
+    <!-- ========================================== -->
+    <style>
+        :root {
+            /* Light Theme Variables */
+            --bg-body: #f4f7fe;
+            --bg-card: #ffffff;
+            --text-main: #2b3674;
+            --text-muted: #a3aed1;
+            --primary: #4318FF;
+            --primary-hover: #3311db;
+            --secondary: #00B5D8;
+            --success: #05CD99;
+            --warning: #FFCE20;
+            --danger: #EE5D50;
+            --border: #e0e5f2;
+            --shadow: 0 18px 40px rgba(112, 144, 176, 0.12);
+            --sidebar-width: 250px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dark-mode {
+            /* Dark Theme Variables */
+            --bg-body: #0b1437;
+            --bg-card: #111c44;
+            --text-main: #ffffff;
+            --text-muted: #a3aed1;
+            --primary: #7551FF;
+            --primary-hover: #9b81ff;
+            --border: #2b3674;
+            --shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* --- Animations --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(67, 24, 255, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(67, 24, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(67, 24, 255, 0); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .animate-fade {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        /* --- Utility Classes --- */
+        .hidden { display: none !important; }
+        .card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        /* --- Login Page --- */
+        #login-page {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blob {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(180deg, rgba(67, 24, 255, 0.2) 0%, rgba(0, 181, 216, 0.2) 100%);
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            animation: pulse 4s infinite alternate;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            z-index: 1;
+        }
+
+        .login-box h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .login-box p {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-body);
+            color: var(--text-main);
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 24, 255, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            justify-content: center;
+            padding: 15px;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        #loading-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-body);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        /* --- Dashboard Layout --- */
+        #dashboard {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 40px;
+            padding-left: 10px;
+        }
+
+        .nav-items {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-item {
+            padding: 15px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .nav-item.active i {
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: var(--bg-body);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .header-title h2 {
+            font-size: 1.8rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .theme-toggle {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: var(--border);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-card);
+            padding: 8px 16px;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .avatar {
+            width: 35px;
+            height: 35px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Content Area */
+        .content-area {
+            padding: 20px 40px;
+            flex: 1;
+        }
+
+        .section-view {
+            display: none;
+        }
+        .section-view.active {
+            display: block;
+        }
+
+        /* --- Section 1: ATS Score --- */
+        .ats-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+        }
+
+        .score-circle-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 80%;
+            max-height: 250px;
+        }
+        .circle-bg {
+            fill: none;
+            stroke: var(--border);
+            stroke-width: 3.8;
+        }
+        .circle {
+            fill: none;
+            stroke-width: 2.8;
+            stroke-linecap: round;
+            animation: progress 2s ease-out forwards;
+        }
+        .score-good .circle { stroke: var(--success); }
+        .score-avg .circle { stroke: var(--warning); }
+        
+        @keyframes progress {
+            0% { stroke-dasharray: 0 100; }
+        }
+        .percentage {
+            fill: var(--text-main);
+            font-family: sans-serif;
+            font-size: 0.5em;
+            text-anchor: middle;
+            font-weight: bold;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .metric-card {
+            background: var(--bg-body);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .metric-card h4 {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .metric-card .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .text-success { color: var(--success); }
+        .text-warning { color: var(--warning); }
+        .text-danger { color: var(--danger); }
+
+        /* --- Section 2: Improvement --- */
+        .tips-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .tip-item {
+            background: var(--bg-body);
+            border-left: 4px solid var(--warning);
+            padding: 20px;
+            border-radius: 8px;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        .tip-item.critical { border-left-color: var(--danger); }
+        .tip-item.good { border-left-color: var(--success); }
+        
+        .tip-icon {
+            background: var(--bg-card);
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .tip-content h4 { margin-bottom: 5px; }
+        .tip-content p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; }
+        
+        .before-after {
+            margin-top: 10px;
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+        }
+        .before-after div {
+            padding: 10px;
+            border-radius: 6px;
+            flex: 1;
+        }
+        .before { background: rgba(238, 93, 80, 0.1); border: 1px dashed var(--danger); }
+        .after { background: rgba(5, 205, 153, 0.1); border: 1px dashed var(--success); }
+
+        /* --- Section 3: AI Interviewer --- */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+        .chat-box {
+            flex: 1;
+            background: var(--bg-body);
+            border-radius: 12px;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            border: 1px solid var(--border);
+        }
+        .message {
+            max-width: 70%;
+            padding: 15px;
+            border-radius: 15px;
+            line-height: 1.5;
+            position: relative;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .msg-ai {
+            background: var(--bg-card);
+            border-bottom-left-radius: 2px;
+            align-self: flex-start;
+            border: 1px solid var(--border);
+        }
+        .msg-user {
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 2px;
+            align-self: flex-end;
+        }
+        .chat-input-area {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input-area input {
+            flex: 1;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-body);
+            color: var(--text-main);
+            outline: none;
+        }
+        
+        /* --- Section 4: HR Feedback --- */
+        .hr-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .hr-card {
+            background: var(--bg-body);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+        .hr-card::before {
+            content: '\f10d'; /* Quote icon */
+            font-family: 'FontAwesome';
+            position: absolute;
+            top: -10px; right: 10px;
+            font-size: 5rem;
+            color: var(--border);
+            opacity: 0.3;
+        }
+        .hr-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .hr-img {
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            background: #ccc;
+            object-fit: cover;
+        }
+        .hr-rating { color: var(--warning); margin-bottom: 15px; }
+
+        /* --- Section 5: Skill Gap --- */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        .skill-bar-group {
+            margin-bottom: 20px;
+        }
+        .skill-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .progress-bg {
+            width: 100%;
+            height: 10px;
+            background: var(--bg-body);
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 5px;
+            transition: width 1.5s ease-out;
+        }
+        .missing-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .skill-tag {
+            padding: 8px 15px;
+            background: rgba(238, 93, 80, 0.1);
+            color: var(--danger);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px dashed var(--danger);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            #dashboard { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 15px; }
+            .nav-items { flex-direction: row; overflow-x: auto; padding-bottom: 10px;}
+            .nav-item { white-space: nowrap; }
+            .ats-grid, .skills-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================== -->
+    <!-- HTML STRUCTURE START HERE                  -->
+    <!-- ========================================== -->
+
+    <!-- LOGIN PAGE -->
+    <div id="login-page">
+        <div class="blob"></div>
+        <div class="card login-box animate-fade">
+            <h1>AI Resume Pro</h1>
+            <p>Upload your resume and get AI-powered insights to land your dream job.</p>
+            
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" id="userName" placeholder="e.g. John Doe" value="John Doe">
+            </div>
+            
+            <div class="input-group">
+                <label>Target Role</label>
+                <input type="text" id="userRole" placeholder="e.g. Frontend Developer" value="Frontend Developer">
+            </div>
+
+            <div class="input-group">
+                <label>Upload Resume (PDF/DOCX)</label>
+                <input type="file" id="resumeFile" accept=".pdf,.doc,.docx" style="padding: 10px;">
+            </div>
+
+            <button class="btn login-btn" onclick="startAnalysis()">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Resume
+            </button>
+        </div>
+
+        <!-- Loading Overlay (Hidden initially) -->
+        <div id="loading-overlay" class="hidden">
+            <div class="spinner"></div>
+            <h2 id="loading-text">Parsing Resume structure...</h2>
+            <p style="color: var(--text-muted); margin-top: 10px;">Powered by AI</p>
+        </div>
+    </div>
+
+    <!-- DASHBOARD PAGE (Hidden initially) -->
+    <div id="dashboard" class="hidden">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fa-solid fa-file-shield"></i>
+                <span>AI Resume Pro</span>
+            </div>
+            
+            <ul class="nav-items">
+                <li class="nav-item active" onclick="switchSection('ats-score')">
+                    <i class="fa-solid fa-chart-pie"></i> ATS Score
+                </li>
+                <li class="nav-item" onclick="switchSection('improvements')">
+                    <i class="fa-solid fa-pen-to-square"></i> Improvements
+                </li>
+                <li class="nav-item" onclick="switchSection('skill-gap')">
+                    <i class="fa-solid fa-layer-group"></i> Skill Gap
+                </li>
+                <li class="nav-item" onclick="switchSection('hr-feedback')">
+                    <i class="fa-solid fa-users-viewfinder"></i> HR Feedback
+                </li>
+                <li class="nav-item" onclick="switchSection('interviewer')">
+                    <i class="fa-solid fa-robot"></i> AI Interviewer
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Header -->
+            <header>
+                <div class="header-title">
+                    <h2 id="current-section-title">Overview & ATS Score</h2>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;" id="user-subtitle">Analyzing for: Frontend Developer</p>
+                </div>
+                
+                <div class="header-actions">
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark Mode">
+                        <i class="fa-solid fa-moon" id="theme-icon"></i>
+                    </button>
+                    <div class="user-profile">
+                        <div class="avatar" id="avatar-initials">JD</div>
+                        <span style="font-weight: 500;" id="display-name">John Doe</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dynamic Content Area -->
+            <div class="content-area">
+                
+                <!-- SECTION 1: ATS SCORE -->
+                <section id="ats-score" class="section-view active animate-fade">
+                    <div class="ats-grid">
+                        
+                        <!-- Main Score -->
+                        <div class="card score-circle-container">
+                            <h3>Overall ATS Match</h3>
+                            <svg viewBox="0 0 36 36" class="circular-chart score-good">
+                                <path class="circle-bg"
+                                  d="M18 2.0845
+                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                                />
+                                <!-- 78% stroke-dasharray -->
+                                <path class="circle"
+                                  stroke-dasharray="78, 100"
+                                  d="M18 2.0845
+                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                                />
+                                <text x="18" y="20.35" class="percentage">78%</text>
+                            </svg>
+                            <p style="color: var(--text-muted); text-align: center; margin-top: 15px;">Your resume is a good match, but there is room for improvement to pass strict ATS filters.</p>
+                        </div>
+
+                        <!-- Sub Metrics -->
+                        <div class="metrics-grid">
+                            <div class="card metric-card">
+                                <h4>Keyword Match <i class="fa-solid fa-check text-success"></i></h4>
+                                <div class="value text-success">85%</div>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">Excellent use of role-specific keywords.</p>
+                            </div>
+                            <div class="card metric-card">
+                                <h4>Formatting Check <i class="fa-solid fa-triangle-exclamation text-warning"></i></h4>
+                                <div class="value text-warning">60%</div>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">Complex tables detected. Use standard layouts.</p>
+                            </div>
+                            <div class="card metric-card">
+                                <h4>Action Verbs <i class="fa-solid fa-check text-success"></i></h4>
+                                <div class="value text-success">92%</div>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">Strong dynamic language used in descriptions.</p>
+                            </div>
+                            <div class="card metric-card">
+                                <h4>Quantifiable Results <i class="fa-solid fa-xmark text-danger"></i></h4>
+                                <div class="value text-danger">35%</div>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">Missing data. Add numbers to your achievements.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- SECTION 2: IMPROVEMENTS -->
+                <section id="improvements" class="section-view animate-fade">
+                    <div class="card" style="margin-bottom: 20px;">
+                        <h3>Actionable Recommendations</h3>
+                        <p style="color: var(--text-muted); margin-top: 5px;">Implement these changes to increase your score by an estimated +15%.</p>
+                    </div>
+
+                    <div class="tips-list">
+                        <!-- Tip 1 -->
+                        <div class="tip-item critical">
+                            <div class="tip-icon" style="color: var(--danger);"><i class="fa-solid fa-calculator"></i></div>
+                            <div class="tip-content">
+                                <h4>Quantify your achievements</h4>
+                                <p>Recruiters look for measurable impact. You have listed responsibilities, but haven't shown the results with numbers.</p>
+                                <div class="before-after">
+                                    <div class="before"><strong>Current:</strong> "Improved website loading speed."</div>
+                                    <div class="after"><strong>AI Suggestion:</strong> "Improved website loading speed by 40%, resulting in a 15% increase in user retention."</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Tip 2 -->
+                        <div class="tip-item">
+                            <div class="tip-icon" style="color: var(--warning);"><i class="fa-solid fa-align-left"></i></div>
+                            <div class="tip-content">
+                                <h4>Simplify Resume Layout</h4>
+                                <p>Your resume contains multi-column layouts which can confuse older Applicant Tracking Systems. Keep it single-column.</p>
+                            </div>
+                        </div>
+
+                        <!-- Tip 3 -->
+                        <div class="tip-item good">
+                            <div class="tip-icon" style="color: var(--success);"><i class="fa-solid fa-spell-check"></i></div>
+                            <div class="tip-content">
+                                <h4>Grammar and Spelling</h4>
+                                <p>Great job! No major grammatical errors or spelling mistakes were found in your document.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 3: SKILL GAP -->
+                <section id="skill-gap" class="section-view animate-fade">
+                    <div class="card" style="margin-bottom: 20px;">
+                        <h3>Industry Skill Analysis</h3>
+                        <p style="color: var(--text-muted); margin-top: 5px;">Comparing your skills against the top 100 job postings for "Frontend Developer".</p>
+                    </div>
+
+                    <div class="card skills-grid">
+                        
+                        <div>
+                            <h4 style="margin-bottom: 20px; color: var(--primary);">Skills Found in Resume</h4>
+                            
+                            <div class="skill-bar-group">
+                                <div class="skill-label"><span>HTML/CSS</span> <span>95%</span></div>
+                                <div class="progress-bg"><div class="progress-fill" style="width: 95%;"></div></div>
+                            </div>
+                            
+                            <div class="skill-bar-group">
+                                <div class="skill-label"><span>JavaScript (ES6+)</span> <span>88%</span></div>
+                                <div class="progress-bg"><div class="progress-fill" style="width: 88%;"></div></div>
+                            </div>
+
+                            <div class="skill-bar-group">
+                                <div class="skill-label"><span>React.js</span> <span>75%</span></div>
+                                <div class="progress-bg"><div class="progress-fill" style="width: 75%;"></div></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 style="margin-bottom: 20px; color: var(--danger);">Critical Missing Skills</h4>
+                            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;">Consider adding these to your resume if you have experience, or start learning them:</p>
+                            
+                            <div class="missing-skills">
+                                <span class="skill-tag">TypeScript</span>
+                                <span class="skill-tag">Redux / State Management</span>
+                                <span class="skill-tag">Jest / Unit Testing</span>
+                                <span class="skill-tag">Next.js</span>
+                                <span class="skill-tag">Web Accessibility (WCAG)</span>
+                            </div>
+
+                            <div style="margin-top: 30px; background: rgba(0, 181, 216, 0.1); padding: 15px; border-radius: 8px; border: 1px solid var(--secondary);">
+                                <h4 style="color: var(--secondary); margin-bottom: 5px;"><i class="fa-solid fa-lightbulb"></i> Pro Tip</h4>
+                                <p style="font-size: 0.85rem;">Over 60% of frontend roles now require <strong>TypeScript</strong>. Adding this skill will significantly boost your profile visibility.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- SECTION 4: HR FEEDBACK -->
+                <section id="hr-feedback" class="section-view animate-fade">
+                    <div class="card" style="margin-bottom: 20px;">
+                        <h3>Simulated Recruiter Feedback</h3>
+                        <p style="color: var(--text-muted); margin-top: 5px;">We ran your resume through our AI model trained on decisions made by Fortune 500 HR professionals.</p>
+                    </div>
+
+                    <div class="hr-cards">
+                        <div class="hr-card">
+                            <div class="hr-header">
+                                <img src="https://i.pravatar.cc/150?img=47" class="hr-img" alt="HR 1">
+                                <div>
+                                    <h4 style="margin:0;">Sarah Jenkins</h4>
+                                    <p style="font-size:0.8rem; color:var(--text-muted);">Technical Recruiter</p>
+                                </div>
+                            </div>
+                            <div class="hr-rating">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i>
+                            </div>
+                            <p style="font-size: 0.95rem; line-height: 1.5;">"The tech stack is clear, but the 'Professional Summary' is a bit generic. I want to know *why* you are passionate about frontend, not just that you are a 'hard worker'."</p>
+                        </div>
+
+                        <div class="hr-card">
+                            <div class="hr-header">
+                                <img src="https://i.pravatar.cc/150?img=11" class="hr-img" alt="HR 2">
+                                <div>
+                                    <h4 style="margin:0;">David Chen</h4>
+                                    <p style="font-size:0.8rem; color:var(--text-muted);">Engineering Manager</p>
+                                </div>
+                            </div>
+                            <div class="hr-rating">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i>
+                            </div>
+                            <p style="font-size: 0.95rem; line-height: 1.5;">"Good foundation, but I don't see any links to a portfolio or GitHub. For a frontend role, seeing actual code and live projects is crucial before I offer an interview."</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 5: AI INTERVIEWER -->
+                <section id="interviewer" class="section-view animate-fade">
+                    <div class="card chat-container">
+                        <div class="chat-header" style="border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 15px;">
+                            <h3>Mock Interview Setup</h3>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 5px;">Based on your resume, the AI has generated tailored interview questions.</p>
+                        </div>
+                        
+                        <div class="chat-box" id="chat-box">
+                            <div class="message msg-ai">
+                                <strong>AI Interviewer:</strong> Hello! Based on your resume, I see you have strong experience with React. Can you tell me about a time you had to optimize the performance of a complex React component?
+                            </div>
+                            <!-- Chat messages will append here -->
+                        </div>
+
+                        <div class="chat-input-area">
+                            <input type="text" id="chat-input" placeholder="Type your answer here..." onkeypress="handleChatEnter(event)">
+                            <button class="btn" onclick="sendChatMessage()">
+                                <i class="fa-solid fa-paper-plane"></i> Send
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT LOGIC STARTS HERE               -->
+    <!-- ========================================== -->
+    <script>
+        // DOM Elements
+        const loginPage = document.getElementById('login-page');
+        const dashboard = document.getElementById('dashboard');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const loadingText = document.getElementById('loading-text');
+        
+        // --- 1. Login & Fake Loading Logic ---
+        function startAnalysis() {
+            const fileInput = document.getElementById('resumeFile');
+            const userName = document.getElementById('userName').value;
+            const userRole = document.getElementById('userRole').value;
+
+            if(!fileInput.files.length && !userName) {
+                alert("Please enter your name and upload a resume for presentation purposes.");
+                return;
+            }
+
+            // Update UI with user info
+            if(userName) {
+                document.getElementById('display-name').innerText = userName;
+                const initials = userName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                document.getElementById('avatar-initials').innerText = initials || 'User';
+            }
+            if(userRole) {
+                document.getElementById('user-subtitle').innerText = `Analyzing for: ${userRole}`;
+            }
+
+            // Show Loading
+            loadingOverlay.classList.remove('hidden');
+            
+            // Sequence of fake loading texts to look cool for presentation
+            const texts = [
+                "Parsing Resume structure...",
+                "Extracting Keywords...",
+                "Cross-referencing with industry standards...",
+                "Generating AI Insights..."
+            ];
+            
+            let textIndex = 0;
+            const textInterval = setInterval(() => {
+                textIndex++;
+                if (textIndex < texts.length) {
+                    loadingText.innerText = texts[textIndex];
+                }
+            }, 800);
+
+            // After 3.5 seconds, hide login, show dashboard
+            setTimeout(() => {
+                clearInterval(textInterval);
+                loginPage.classList.add('hidden');
+                dashboard.classList.remove('hidden');
+            }, 3500);
+        }
+
+        // --- 2. Navigation / Switching Sections ---
+        const sectionTitles = {
+            'ats-score': 'Overview & ATS Score',
+            'improvements': 'Resume Improvements',
+            'skill-gap': 'Skill Gap Analysis',
+            'hr-feedback': 'HR Feedback',
+            'interviewer': 'AI Mock Interviewer'
+        };
+
+        function switchSection(sectionId) {
+            // Update Active Nav Item
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            // Hide all sections
+            document.querySelectorAll('.section-view').forEach(el => {
+                el.classList.remove('active');
+                // Remove and re-add animation class to trigger animation again
+                el.classList.remove('animate-fade');
+            });
+
+            // Show target section
+            const target = document.getElementById(sectionId);
+            target.classList.add('active');
+            
+            // Small timeout to allow display:block to apply before animating
+            setTimeout(() => {
+                target.classList.add('animate-fade');
+            }, 10);
+
+            // Update Header Title
+            document.getElementById('current-section-title').innerText = sectionTitles[sectionId];
+        }
+
+        // --- 3. Dark Mode Toggle ---
+        let isDarkMode = false;
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            isDarkMode = !isDarkMode;
+            
+            if (isDarkMode) {
+                body.classList.add('dark-mode');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            } else {
+                body.classList.remove('dark-mode');
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            }
+        }
+
+        // --- 4. Chatbot Logic for AI Interviewer ---
+        const chatResponses = [
+            "That's a solid approach. However, consider mentioning specific tools like React Profiler. Let's move on: How do you ensure your web applications are accessible (a11y)?",
+            "Interesting. Accessibility is crucial. Next question: Describe a situation where you disagreed with a designer on a UI implementation. How did you handle it?",
+            "Good answer. Communication is key. Final question: Where do you see frontend development heading in the next 3 years?"
+        ];
+        let chatStep = 0;
+
+        function handleChatEnter(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            const chatBox = document.getElementById('chat-box');
+
+            if (message === '') return;
+
+            // Add User Message
+            const userDiv = document.createElement('div');
+            userDiv.className = 'message msg-user';
+            userDiv.innerHTML = `<strong>You:</strong> ${message}`;
+            chatBox.appendChild(userDiv);
+            
+            input.value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // Simulate AI Typing Delay
+            setTimeout(() => {
+                const aiDiv = document.createElement('div');
+                aiDiv.className = 'message msg-ai';
+                
+                let reply = chatResponses[chatStep] || "Thank you for completing the mock interview! Based on your answers, you communicate technically well, but try to use the STAR method (Situation, Task, Action, Result) more often.";
+                if(chatStep < chatResponses.length) chatStep++;
+
+                aiDiv.innerHTML = `<strong>AI Interviewer:</strong> ${reply}`;
+                chatBox.appendChild(aiDiv);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
